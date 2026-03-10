@@ -5,6 +5,8 @@ import { MovieDetails } from './components/MovieDetails';
 import { Button } from './components/ui/button';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
 import { PopcornBucketLogo } from './components/PopcornBucketLogo';
+import { SplashScreen } from './components/SplashScreen';
+import { SignInPortal } from './components/SignInPortal';
 
 interface Movie {
   id: number;
@@ -18,6 +20,7 @@ interface Movie {
   director: string;
   releaseDate: string;
   showtime: string;
+  step?: 'details' | 'booking';
 }
 
 const MOVIES: Movie[] = [
@@ -106,7 +109,7 @@ const MOVIES: Movie[] = [
     duration: '1h 45m',
     rating: 7.9,
     image: 'https://img.freepik.com/free-photo/cinematic-style-view-haunted-house-with-spooky-aesthetic_23-2151663766.jpg?semt=ais_rp_50_assets&w=740&q=80',
-    description: '.',
+    description: 'A wholesome family trip to a lake cabin turns into a nightmare when the family begin to notice strange things happening around the lake.',
     cast: ['Jude Law', 'Emma Watson'],
     director: 'Steven Spielberg',
     releaseDate: 'January 20, 2026', 
@@ -172,6 +175,13 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [showSplash, setShowSplash] = useState(() => {
+    // Clear any existing visit data to force show splash screen
+    localStorage.removeItem('lastVisit');
+    console.log('Splash screen forced to show');
+    return true;
+  });
+  const [signInPortalOpen, setSignInPortalOpen] = useState(false);
 
   // Auto-rotate carousel every 10 seconds
   useEffect(() => {
@@ -210,6 +220,10 @@ export default function App() {
     );
   }
 
+  if (showSplash) {
+    return <SplashScreen onFinish={() => setShowSplash(false)} />;
+  }
+
   return (
     <div className="min-h-screen rounded-[0px] bg-[#000000]">
       {/* Header */}
@@ -230,7 +244,11 @@ export default function App() {
             </nav>
 
             <div className="hidden md:flex items-center gap-4">
-              <Button variant="ghost" className="flex items-center gap-2 text-[#D4AF37] hover:text-[#FFD700] hover:bg-[#D4AF37]/10">
+              <Button 
+                variant="ghost" 
+                className="flex items-center gap-2 text-[#D4AF37] hover:text-[#FFD700] hover:bg-[#D4AF37]/10"
+                onClick={() => setSignInPortalOpen(true)}
+              >
                 <User className="w-5 h-5" />
                 <span>Sign In</span>
               </Button>
@@ -253,7 +271,11 @@ export default function App() {
                 <a href="#" className="text-[#D4AF37] hover:text-[#FFD700] font-medium py-2 transition-colors">Theaters</a>
                 <a href="#" className="text-[#D4AF37] hover:text-[#FFD700] font-medium py-2 transition-colors">Events</a>
                 <a href="#" className="text-[#D4AF37] hover:text-[#FFD700] font-medium py-2 transition-colors">Offers</a>
-                <Button variant="ghost" className="flex items-center gap-2 justify-start text-[#D4AF37] hover:text-[#FFD700] hover:bg-[#D4AF37]/10">
+                <Button 
+                  variant="ghost" 
+                  className="flex items-center gap-2 justify-start text-[#D4AF37] hover:text-[#FFD700] hover:bg-[#D4AF37]/10"
+                  onClick={() => setSignInPortalOpen(true)}
+                >
                   <User className="w-5 h-5" />
                   <span>Sign In</span>
                 </Button>
@@ -265,12 +287,17 @@ export default function App() {
 
       {/* Hero Section */}
       <section className="relative h-[600px] bg-gradient-to-r from-black to-gray-900">
-        <ImageWithFallback
+        <div 
           key={featuredMovie.id}
-          src={featuredMovie.image}
-          alt={featuredMovie.title}
-          className="absolute inset-0 w-full h-full object-cover opacity-40 transition-opacity duration-1000"
-        />
+          onClick={() => setSelectedMovie({...featuredMovie, step: 'booking'})}
+          className="absolute inset-0 w-full h-full cursor-pointer transition-transform hover:scale-105 duration-300"
+        >
+          <ImageWithFallback
+            src={featuredMovie.image}
+            alt={featuredMovie.title}
+            className="w-full h-full object-cover opacity-40"
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
         
         {/* Carousel Navigation Arrows */}
@@ -322,7 +349,7 @@ export default function App() {
               onClick={() => setSelectedMovie(featuredMovie)}
               className="bg-[#D4AF37] hover:bg-[#B8860B] text-black font-semibold px-8 py-6 text-lg transition-colors"
             >
-              Book Tickets
+              View Timings
             </Button>
           </div>
         </div>
@@ -344,18 +371,8 @@ export default function App() {
 
       {/* Now Showing */}
       <section className="max-w-7xl mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center mb-8">
           <h2 className="text-3xl font-bold text-[#D4AF37]">Now Showing</h2>
-          <Button 
-            variant="ghost" 
-            className="text-[#D4AF37] hover:text-[#FFD700] hover:bg-[#D4AF37]/10"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedGenre(null);
-            }}
-          >
-            View All
-          </Button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -544,6 +561,12 @@ export default function App() {
           </div>
         </div>
       </footer>
+      
+      {/* Sign In Portal */}
+      <SignInPortal 
+        isOpen={signInPortalOpen}
+        onClose={() => setSignInPortalOpen(false)}
+      />
     </div>
   );
 }

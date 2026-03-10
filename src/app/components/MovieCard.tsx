@@ -12,9 +12,7 @@ interface MovieCardProps {
   showtime: string;
 }
 
-export function MovieCard({ title, genre, rating, image, onClick, showtime }: MovieCardProps) {
-  // Get the first showtime from the list
-  const firstShowtime = showtime.split(',')[0].trim();
+export function MovieCard({ title, genre, rating, image, onClick, duration }: MovieCardProps) {
   
   return (
     <div 
@@ -39,7 +37,7 @@ export function MovieCard({ title, genre, rating, image, onClick, showtime }: Mo
           <span className="px-2 py-1 bg-black/20 rounded">{genre}</span>
           <div className="flex items-center gap-1">
             <Clock className="w-4 h-4" />
-            <span>{firstShowtime}</span>
+            <span>{duration}</span>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Star, Clock, Calendar, MapPin, ArrowLeft } from 'lucide-react';
 import { SeatSelection } from './SeatSelection';
 import { Button } from './ui/button';
@@ -47,6 +47,17 @@ export function MovieDetails({ movie, onBack }: MovieDetailsProps) {
   const [selectedTheater, setSelectedTheater] = useState(THEATERS[0]);
   const [selectedSeats, setSelectedSeats] = useState<Seat[]>([]);
   const [step, setStep] = useState<'details' | 'booking' | 'confirmation'>('details');
+  const [movieInfoVisible, setMovieInfoVisible] = useState(false);
+  const [showtimesVisible, setShowtimesVisible] = useState(false);
+
+  useEffect(() => {
+    const timer2 = setTimeout(() => setMovieInfoVisible(true), 300);
+    const timer3 = setTimeout(() => setShowtimesVisible(true), 600);
+    return () => {
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+    };
+  }, []);
 
   const totalPrice = selectedSeats.reduce((sum, seat) => sum + SEAT_PRICES[seat.type], 0);
 
@@ -305,7 +316,9 @@ export function MovieDetails({ movie, onBack }: MovieDetailsProps) {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
+        <div className={`grid md:grid-cols-2 gap-8 mb-12 transition-all duration-700 ease-out ${
+          movieInfoVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
+        }`}>
           <div className="bg-black border-2 border-[#D4AF37] rounded-lg shadow-md p-6">
             <h2 className="text-2xl font-bold mb-4 text-[#D4AF37]">Movie Information</h2>
             <div className="space-y-3">
@@ -334,7 +347,9 @@ export function MovieDetails({ movie, onBack }: MovieDetailsProps) {
             </div>
           </div>
 
-          <div className="bg-black border-2 border-[#D4AF37] rounded-lg shadow-md p-6">
+          <div className={`bg-black border-2 border-[#D4AF37] rounded-lg shadow-md p-6 transition-all duration-700 ease-out ${
+            showtimesVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
+          }`}>
             <h2 className="text-2xl font-bold mb-4 text-[#D4AF37]">Available Showtimes</h2>
             <div className="space-y-4">
               {DATES.slice(0, 3).map((date) => (
