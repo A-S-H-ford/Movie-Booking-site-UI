@@ -70,7 +70,7 @@ export function MovieDetails({ movie, onBack }: MovieDetailsProps) {
                 </svg>
               </div>
               <h2 className="text-3xl font-bold text-[#D4AF37] mb-2">Booking Confirmed!</h2>
-              <p className="text-gray-400">Your tickets have been booked successfully</p>
+              <p className="text-gray-400">Your tickets have been booked successfully in my site</p>
             </div>
 
             <div className="border-t border-b border-[#D4AF37]/30 py-6 space-y-4">
